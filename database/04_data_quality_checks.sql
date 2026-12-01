@@ -362,3 +362,148 @@ FROM orders
 GROUP BY order_status
 ORDER BY order_status;
 
+--PRODUCTS--
+SELECT * FROM products LIMIT 10;
+
+SELECT COUNT(*) AS total_rows FROM products;
+
+SELECT
+    column_name,
+    data_type,
+    is_nullable
+FROM information_schema.columns
+WHERE table_name = 'products';
+
+SELECT
+    product_id,
+    COUNT(*) AS duplicate_count
+FROM products
+GROUP BY product_id
+HAVING COUNT(*) > 1;
+
+SELECT
+    COUNT(*) FILTER (WHERE product_id IS NULL) AS product_id_nulls,
+    COUNT(*) FILTER (WHERE product_category_name IS NULL) AS category_nulls,
+    COUNT(*) FILTER (WHERE product_name_lenght IS NULL) AS name_length_nulls,
+    COUNT(*) FILTER (WHERE product_description_lenght IS NULL) AS description_length_nulls,
+    COUNT(*) FILTER (WHERE product_photos_qty IS NULL) AS photos_nulls,
+    COUNT(*) FILTER (WHERE product_weight_g IS NULL) AS weight_nulls,
+    COUNT(*) FILTER (WHERE product_length_cm IS NULL) AS length_nulls,
+    COUNT(*) FILTER (WHERE product_height_cm IS NULL) AS height_nulls,
+    COUNT(*) FILTER (WHERE product_width_cm IS NULL) AS width_nulls
+FROM products;
+
+SELECT
+    COUNT(*) FILTER (WHERE product_name_lenght < 0) AS invalid_name_length,
+    COUNT(*) FILTER (WHERE product_description_lenght < 0) AS invalid_description_length,
+    COUNT(*) FILTER (WHERE product_photos_qty < 0) AS invalid_photos,
+    COUNT(*) FILTER (WHERE product_weight_g < 0) AS invalid_weight,
+    COUNT(*) FILTER (WHERE product_length_cm < 0) AS invalid_length,
+    COUNT(*) FILTER (WHERE product_height_cm < 0) AS invalid_height,
+    COUNT(*) FILTER (WHERE product_width_cm < 0) AS invalid_width
+FROM products;
+
+SELECT
+    MIN(product_weight_g) AS minimum_weight,
+    MAX(product_weight_g) AS maximum_weight,
+    AVG(product_weight_g) AS average_weight
+FROM products;
+
+SELECT
+    COUNT(DISTINCT product_id) AS unique_products,
+    COUNT(DISTINCT product_category_name) AS unique_categories
+FROM products;
+
+SELECT
+    product_category_name,
+    COUNT(*) AS product_count
+FROM products
+GROUP BY product_category_name
+ORDER BY product_count DESC;
+
+SELECT
+    COUNT(*) AS blank_categories
+FROM products
+WHERE TRIM(product_category_name) = '';
+
+SELECT
+    COUNT(*) AS products_without_photos
+FROM products
+WHERE product_photos_qty IS NULL
+   OR product_photos_qty = 0;
+
+--SELLERS--
+SELECT * FROM sellers LIMIT 10;
+
+SELECT COUNT(*) AS total_rows FROM sellers;
+
+SELECT
+    column_name,
+    data_type,
+    is_nullable
+FROM information_schema.columns WHERE table_name = 'sellers';
+
+SELECT
+    seller_id,
+    COUNT(*) AS duplicate_count
+FROM sellers 
+GROUP BY seller_id
+HAVING COUNT(*) > 1;
+
+SELECT
+    COUNT(*) FILTER (WHERE seller_id IS NULL) AS seller_id_nulls,
+    COUNT(*) FILTER (WHERE seller_zip_code_prefix IS NULL) AS zip_code_nulls,
+    COUNT(*) FILTER (WHERE seller_city IS NULL) AS city_nulls,
+    COUNT(*) FILTER (WHERE seller_state IS NULL) AS state_nulls
+FROM sellers;
+
+SELECT
+    COUNT(*) FILTER (WHERE TRIM(seller_city) = '') AS blank_city,
+    COUNT(*) FILTER (WHERE TRIM(seller_state) = '') AS blank_state
+FROM sellers;
+
+SELECT DISTINCT seller_state
+FROM sellers
+ORDER BY seller_state;
+
+SELECT
+    seller_state,
+    COUNT(*) AS seller_count
+FROM sellers
+GROUP BY seller_state
+ORDER BY seller_count DESC;
+
+--PRODUCTS CATEGORIES--
+SELECT * FROM product_category_translation
+LIMIT 10;
+
+SELECT COUNT(*) AS total_rows FROM product_category_translation;
+
+SELECT
+    column_name,
+    data_type,
+    is_nullable
+FROM information_schema.columns
+WHERE table_name = 'product_category_translation';
+
+SELECT
+    product_category_name,
+    COUNT(*) AS duplicate_count
+FROM product_category_translation
+GROUP BY product_category_name
+HAVING COUNT(*) > 1;
+
+SELECT
+    COUNT(*) FILTER (WHERE product_category_name IS NULL) AS category_nulls,
+    COUNT(*) FILTER (WHERE product_category_name_english IS NULL) AS english_category_nulls
+FROM product_category_translation;
+
+SELECT
+    COUNT(*) FILTER (WHERE TRIM(product_category_name) = '') AS blank_category,
+    COUNT(*) FILTER (WHERE TRIM(product_category_name_english) = '') AS blank_english_category
+FROM product_category_translation;
+
+SELECT
+    COUNT(DISTINCT product_category_name) AS unique_portuguese_categories,
+    COUNT(DISTINCT product_category_name_english) AS unique_english_categories
+FROM product_category_translation;

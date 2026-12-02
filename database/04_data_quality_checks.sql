@@ -1,5 +1,4 @@
 --CUSTOMERS--
-
 SELECT * FROM customers LIMIT 10;
 
 SELECT COUNT(*) AS total_rows FROM customers;
